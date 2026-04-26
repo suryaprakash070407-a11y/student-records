@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Record Management System</title>
+  <style>
+
+    /* ── Reset & Base ───────────────────────────────────── */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      color: #333;
+      min-height: 100vh;
+    }
+
+    /* ── Header ─────────────────────────────────────────── */
+    header {
+      background: #1e3a5f;
+      color: white;
+      padding: 18px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    header h1 { font-size: 22px; font-weight: 600; }
+    header p  { font-size: 13px; opacity: 0.7; margin-top: 2px; }
+
+    .header-stats { display: flex; gap: 24px; }
+
+    .header-stat { text-align: center; }
+
+    .header-stat span {
+      display: block;
+      font-size: 22px;
+      font-weight: 700;
+      color: #f0c040;
+    }
+
+    .header-stat small {
+      font-size: 11px;
+      opacity: 0.7;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    /* ── Layout ─────────────────────────────────────────── */
+    .container {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    /* ── Toolbar ─────────────────────────────────────────── */
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .toolbar input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 14px;
+      border: 1px solid #cdd5e0;
+      border-radius: 8px;
+      font-size: 14px;
+      background: white;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    .toolbar input[type="text"]:focus { border-color: #1e3a5f; }
+
+    .toolbar select {
+      padding: 10px 12px;
+      border: 1px solid #cdd5e0;
+      border-radius: 8px;
+      font-size: 14px;
+      background: white;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* ── Buttons ─────────────────────────────────────────── */
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button:hover  { opacity: 0.88; }
+    button:active { transform: scale(0.97); }
+
+    .btn-primary { background: #1e3a5f; color: white; }
+    .btn-success { background: #27ae60; color: white; }
+    .btn-warning { background: #e67e22; color: white; }
+    .btn-danger  { background: #e74c3c; color: white; padding: 6px 12px; font-size: 12px; }
+    .btn-info    { background: #2980b9; color: white; padding: 6px 12px; font-size: 12px; }
+
+    /* ── Table Card ─────────────────────────────────────── */
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #e8ecf0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-header h2 { font-size: 16px; font-weight: 600; color: #1e3a5f; }
+
+    /* ── Table ───────────────────────────────────────────── */
+    table { width: 100%; border-collapse: collapse; }
+
+    thead th {
+      background: #f5f7fa;
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #6b7c93;
+      border-bottom: 1px solid #e8ecf0;
+    }
+
+    tbody tr {
+      transition: background 0.15s;
+      cursor: pointer;
+    }
+
+    tbody tr:hover { background: #f7f9fc; }
+    tbody tr:not(:last-child) { border-bottom: 1px solid #f0f2f5; }
+
+    tbody td {
+      padding: 13px 16px;
+      font-size: 14px;
+      color: #444;
+      vertical-align: middle;
+    }
+
+    /* ── Avatar ─────────────────────────────────────────── */
+    .student-cell { display: flex; align-items: center; gap: 10px; }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 600;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .student-name { font-weight: 500; color: #222; font-size: 14px; }
+    .student-id   { font-size: 11px; color: #999; margin-top: 1px; }
+
+    /* ── Badges ──────────────────────────────────────────── */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-active   { background: #e8f8f0; color: #27ae60; }
+    .badge-inactive { background: #fef0ee; color: #e74c3c; }
+    .badge-dept     { background: #eaf2fb; color: #2980b9; }
+
+    /* ── GPA Bar ─────────────────────────────────────────── */
+    .gpa-cell { display: flex; align-items: center; gap: 8px; }
+
+    .gpa-bar {
+      width: 60px;
+      height: 5px;
+      background: #e8ecf0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .gpa-fill { height: 100%; border-radius: 3px; transition: width 0.4s; }
+
+    /* ── Action Buttons ──────────────────────────────────── */
+    .actions { display: flex; gap: 6px; }
+
+    /* ── No Results ──────────────────────────────────────── */
+    .no-results {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+      font-size: 15px;
+    }
+
+    /* ── Pagination ──────────────────────────────────────── */
+    .pagination {
+      padding: 14px 20px;
+      border-top: 1px solid #e8ecf0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #888;
+    }
+
+    .page-btns { display: flex; gap: 4px; }
+
+    .page-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      border: 1px solid #e0e4ea;
+      background: white;
+      font-size: 13px;
+      cursor: pointer;
+      color: #555;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .page-btn:hover  { background: #f0f4f8; }
+    .page-btn.active { background: #1e3a5f; color: white; border-color: #1e3a5f; }
+
+    /* ── Modal ───────────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .modal-overlay.show { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: white;
+      border-radius: 14px;
+      width: 520px;
+      max-width: 95vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+      transform: scale(0.95);
+      transition: transform 0.2s;
+    }
+
+    .modal-overlay.show .modal { transform: scale(1); }
+
+    .modal-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid #e8ecf0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 { font-size: 17px; font-weight: 600; color: #1e3a5f; }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: #aaa;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .close-btn:hover { color: #555; }
+
+    .modal-body { padding: 20px 24px; }
+
+    /* ── Form Grid ───────────────────────────────────────── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #6b7c93;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 10px 12px;
+      border: 1px solid #d0d8e4;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #333;
+      background: #fafbfc;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: #1e3a5f;
+      background: white;
+    }
+
+    .form-group textarea { resize: vertical; min-height: 70px; }
+
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid #e8ecf0;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    /* ── Detail View ─────────────────────────────────────── */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .detail-item label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #999;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .detail-item span { font-size: 14px; font-weight: 500; color: #222; }
+
+    .detail-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #f0f2f5;
+      margin-bottom: 20px;
+    }
+
+    .detail-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      font-size: 20px;
+      font-weight: 700;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-name { font-size: 18px; font-weight: 600; color: #1e3a5f; }
+    .detail-sub  { font-size: 13px; color: #888; margin-top: 3px; }
+
+    /* ── Toast ───────────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e3a5f;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s;
+      pointer-events: none;
+    }
+
+    .toast.show    { opacity: 1; transform: translateY(0); }
+    .toast.success { background: #27ae60; }
+    .toast.error   { background: #e74c3c; }
+
+  </style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────── -->
+<header>
+  <div>
+    <h1>🎓 Student Record Management</h1>
+    <p>Track, manage and monitor student data</p>
+  </div>
+  <div class="header-stats">
+    <div class="header-stat">
+      <span id="total-count">0</span>
+      <small>Total</small>
+    </div>
+    <div class="header-stat">
+      <span id="active-count">0</span>
+      <small>Active</small>
+    </div>
+    <div class="header-stat">
+      <span id="avg-gpa">0.00</span>
+      <small>Avg GPA</small>
+    </div>
+  </div>
+</header>
+
+<!-- ── Main ────────────────────────────────────────────── -->
+<div class="container">
+
+  <!-- Search & Filter Toolbar -->
+  <div class="toolbar">
+    <input type="text" id="search-input" placeholder="🔍  Search by name, ID or email…" />
+    <select id="dept-filter">
+      <option value="">All Departments</option>
+      <option>Computer Science</option>
+      <option>Mathematics</option>
+      <option>Physics</option>
+      <option>Chemistry</option>
+      <option>Biology</option>
+      <option>Engineering</option>
+    </select>
+    <select id="status-filter">
+      <option value="">All Status</option>
+      <option>Active</option>
+      <option>Inactive</option>
+    </select>
+    <select id="year-filter">
+      <option value="">All Years</option>
+      <option>Year 1</option>
+      <option>Year 2</option>
+      <option>Year 3</option>
+      <option>Year 4</option>
+    </select>
+    <button class="btn-primary" onclick="openAddModal()">＋ Add Student</button>
+  </div>
+
+  <!-- Table Card -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Student Records</h2>
+      <span id="record-count" style="font-size:13px;color:#999;"></span>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Department</th>
+          <th>Year</th>
+          <th>GPA</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="student-tbody">
+        <!-- Filled by JS -->
+      </tbody>
+    </table>
+
+    <div id="no-results" class="no-results" style="display:none;">
+      No students match your search.
+    </div>
+
+    <div class="pagination">
+      <span id="page-info"></span>
+      <div class="page-btns" id="page-btns"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Add / Edit Modal ─────────────────────────────────── -->
+<div class="modal-overlay" id="form-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">Add New Student</h3>
+      <button class="close-btn" onclick="closeModal('form-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>First Name *</label>
+          <input type="text" id="f-first" placeholder="e.g. Riya" />
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" id="f-last" placeholder="e.g. Sharma (optional)" />
+        </div>
+
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" id="f-email" placeholder="student@college.edu" />
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="text" id="f-phone" placeholder="+91 98765 43210" />
+        </div>
+
+        <div class="form-group">
+          <label>Department *</label>
+          <select id="f-dept">
+            <option value="">Select…</option>
+            <option>Computer Science</option>
+            <option>Mathematics</option>
+            <option>Physics</option>
+            <option>Chemistry</option>
+            <option>Biology</option>
+            <option>Engineering</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Year *</label>
+          <select id="f-year">
+            <option value="">Select…</option>
+            <option>Year 1</option>
+            <option>Year 2</option>
+            <option>Year 3</option>
+            <option>Year 4</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>GPA (0 – 4.0)</label>
+          <input type="number" id="f-gpa" min="0" max="4" step="0.01" placeholder="3.50" />
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="f-status">
+            <option>Active</option>
+            <option>Inactive</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label>Address</label>
+          <textarea id="f-address" placeholder="Street, City, State…"></textarea>
+        </div>
+
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-warning" onclick="closeModal('form-modal')">Cancel</button>
+      <button class="btn-success" onclick="saveStudent()">Save Student</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── View Details Modal ───────────────────────────────── -->
+<div class="modal-overlay" id="view-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Student Details</h3>
+      <button class="close-btn" onclick="closeModal('view-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="view-body">
+      <!-- Filled by JS -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn-warning" onclick="closeModal('view-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast Notification ───────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     JAVASCRIPT
+     ══════════════════════════════════════════════════════════ -->
+<script>
+
+  // ─────────────────────────────────────────────────────────
+  //  SAMPLE DATA
+  // ─────────────────────────────────────────────────────────
+
+  let students = [
+    { id:'STU001', firstName:'Aarav',  lastName:'Mehta',    email:'aarav@college.edu',   phone:'+91 98001 11111', dept:'Computer Science', year:'Year 2', gpa:3.8,  status:'Active',   address:'12 MG Road, Mumbai' },
+    { id:'STU002', firstName:'Priya',  lastName:'Sharma',   email:'priya@college.edu',   phone:'+91 98001 22222', dept:'Mathematics',      year:'Year 3', gpa:3.5,  status:'Active',   address:'45 Park St, Delhi' },
+    { id:'STU003', firstName:'Rohan',  lastName:'Verma',    email:'rohan@college.edu',   phone:'+91 98001 33333', dept:'Physics',          year:'Year 1', gpa:3.2,  status:'Active',   address:'78 Lake View, Pune' },
+    { id:'STU004', firstName:'Sneha',  lastName:'Patel',    email:'sneha@college.edu',   phone:'+91 98001 44444', dept:'Chemistry',        year:'Year 4', gpa:3.9,  status:'Active',   address:'23 Hill Rd, Ahmedabad' },
+    { id:'STU005', firstName:'Kiran',  lastName:'Reddy',    email:'kiran@college.edu',   phone:'+91 98001 55555', dept:'Biology',          year:'Year 2', gpa:2.8,  status:'Inactive', address:'56 River Ln, Hyderabad' },
+    { id:'STU006', firstName:'Ananya', lastName:'Singh',    email:'ananya@college.edu',  phone:'+91 98001 66666', dept:'Engineering',      year:'Year 3', gpa:3.6,  status:'Active',   address:'90 Tech Park, Bangalore' },
+    { id:'STU007', firstName:'Vikram', lastName:'Nair',     email:'vikram@college.edu',  phone:'+91 98001 77777', dept:'Computer Science', year:'Year 4', gpa:3.3,  status:'Active',   address:'11 Palm Ave, Chennai' },
+    { id:'STU008', firstName:'Divya',  lastName:'Krishnan', email:'divya@college.edu',   phone:'+91 98001 88888', dept:'Mathematics',      year:'Year 1', gpa:3.7,  status:'Active',   address:'34 Sea View, Kochi' },
+    { id:'STU009', firstName:'Arjun',  lastName:'Kapoor',   email:'arjun@college.edu',   phone:'+91 98001 99999', dept:'Physics',          year:'Year 2', gpa:2.5,  status:'Inactive', address:'67 Green St, Jaipur' },
+    { id:'STU010', firstName:'Meena',  lastName:'Gupta',    email:'meena@college.edu',   phone:'+91 98001 10101', dept:'Chemistry',        year:'Year 3', gpa:3.4,  status:'Active',   address:'89 Blue Ave, Kolkata' },
+    { id:'STU011', firstName:'Rahul',  lastName:'Joshi',    email:'rahul@college.edu',   phone:'+91 98001 11211', dept:'Engineering',      year:'Year 1', gpa:3.1,  status:'Active',   address:'22 Stone Rd, Surat' },
+    { id:'STU012', firstName:'Pooja',  lastName:'Iyer',     email:'pooja@college.edu',   phone:'+91 98001 12221', dept:'Biology',          year:'Year 4', gpa:3.85, status:'Active',   address:'44 Maple Ln, Nagpur' },
+  ];
+
+  // Track which student is currently being edited (null = adding new)
+  let editingId   = null;
+  let currentPage = 1;
+  const PER_PAGE  = 8;
+
+  // A palette of colours used for avatar circles
+  const AVATAR_COLORS = ['#e74c3c','#3498db','#2ecc71','#f39c12','#9b59b6','#1abc9c','#e67e22','#e91e63'];
+
+
+  // ─────────────────────────────────────────────────────────
+  //  UTILITY FUNCTIONS
+  // ─────────────────────────────────────────────────────────
+
+  // Pick a consistent colour for a student based on their first name
+  function getAvatarColor(name) {
+    return AVATAR_COLORS[name.charCodeAt(0) % AVATAR_COLORS.length];
+  }
+
+  // Return uppercase initials, e.g. "Aarav Mehta" → "AM"
+  function getInitials(first, last) {
+    return (first[0] + last[0]).toUpperCase();
+  }
+
+  // Generate the next student ID in sequence (e.g. STU013)
+  function generateNextId() {
+    const nums = students.map(s => parseInt(s.id.replace('STU', '')));
+    const max  = nums.length ? Math.max(...nums) : 0;
+    return 'STU' + String(max + 1).padStart(3, '0');
+  }
+
+  // Show a brief toast message at the bottom-right
+  function showToast(message, type = '') {
+    const el = document.getElementById('toast');
+    el.textContent = message;
+    el.className   = 'toast show ' + type;
+    setTimeout(() => { el.className = 'toast'; }, 2500);
+  }
+
+  // Return a GPA colour: green = good, amber = ok, red = low
+  function gpaColor(gpa) {
+    if (gpa >= 3.5) return '#27ae60';
+    if (gpa >= 2.5) return '#f39c12';
+    return '#e74c3c';
+  }
+
+
+  // ─────────────────────────────────────────────────────────
+  //  FILTERING
+  // ─────────────────────────────────────────────────────────
+
+  // Return only the students that match all active filters
+  function getFilteredStudents() {
+    const search = document.getElementById('search-input').value.toLowerCase();
+    const dept   = document.getElementById('dept-filter').value;
+    const status = document.getElementById('status-filter').value;
+    const year   = document.getElementById('year-filter').value;
+
+    return students.filter(s => {
+      const fullName = (s.firstName + ' ' + s.lastName).toLowerCase();
+
+      const matchesSearch = !search
+        || fullName.includes(search)
+        || s.id.toLowerCase().includes(search)
+        || s.email.toLowerCase().includes(search);
+
+      const matchesDept   = !dept   || s.dept   === dept;
+      const matchesStatus = !status || s.status === status;
+      const matchesYear   = !year   || s.year   === year;
+
+      return matchesSearch && matchesDept && matchesStatus && matchesYear;
+    });
+  }
+
+
+  // ─────────────────────────────────────────────────────────
+  //  RENDERING
+  // ─────────────────────────────────────────────────────────
+
+  // Main render: re-draw the table, pagination, and header stats
+  function render() {
+    const list  = getFilteredStudents();
+    const total = list.length;
+    const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+
+    // Keep currentPage in a valid range
+    if (currentPage > pages) currentPage = pages;
+
+    const startIndex = (currentPage - 1) * PER_PAGE;
+    const pageItems  = list.slice(startIndex, startIndex + PER_PAGE);
+
+    // Draw rows (or "no results" message)
+    const tbody = document.getElementById('student-tbody');
+    tbody.innerHTML = '';
+
+    if (pageItems.length === 0) {
+      document.getElementById('no-results').style.display = 'block';
+    } else {
+      document.getElementById('no-results').style.display = 'none';
+      pageItems.forEach(s => tbody.appendChild(buildTableRow(s)));
+    }
+
+    // Update count label and pagination
+    const end = Math.min(startIndex + PER_PAGE, total);
+    document.getElementById('record-count').textContent = `${total} record${total !== 1 ? 's' : ''}`;
+    document.getElementById('page-info').textContent    = total ? `Showing ${startIndex + 1}–${end} of ${total}` : 'No records';
+
+    renderPagination(pages);
+    updateHeaderStats();
+  }
+
+  // Build and return a <tr> element for one student
+  function buildTableRow(s) {
+    const tr      = document.createElement('tr');
+    const color   = getAvatarColor(s.firstName);
+    const pct     = (s.gpa / 4 * 100).toFixed(0);  // GPA as a percentage for the bar
+    const color2  = gpaColor(s.gpa);
+
+    tr.innerHTML = `
+      <td>
+        <div class="student-cell">
+          <div class="avatar" style="background:${color}">${getInitials(s.firstName, s.lastName)}</div>
+          <div>
+            <div class="student-name">${s.firstName} ${s.lastName}</div>
+            <div class="student-id">${s.id}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="badge badge-dept">${s.dept}</span></td>
+      <td>${s.year}</td>
+      <td>
+        <div class="gpa-cell">
+          <span style="font-weight:600;color:${color2};min-width:30px">${s.gpa.toFixed(2)}</span>
+          <div class="gpa-bar">
+            <div class="gpa-fill" style="width:${pct}%;background:${color2}"></div>
+          </div>
+        </div>
+      </td>
+      <td style="color:#2980b9">${s.email}</td>
+      <td>${s.phone}</td>
+      <td>
+        <span class="badge ${s.status === 'Active' ? 'badge-active' : 'badge-inactive'}">
+          ${s.status}
+        </span>
+      </td>
+      <td>
+        <div class="actions">
+          <button class="btn-info"    onclick="viewStudent('${s.id}')">View</button>
+          <button class="btn-primary" onclick="editStudent('${s.id}')">Edit</button>
+          <button class="btn-danger"  onclick="deleteStudent('${s.id}')">Delete</button>
+        </div>
+      </td>
+    `;
+    return tr;
+  }
+
+  // Draw the page number buttons
+  function renderPagination(totalPages) {
+    const container = document.getElementById('page-btns');
+    container.innerHTML = '';
+
+    for (let i = 1; i <= totalPages; i++) {
+      const btn       = document.createElement('button');
+      btn.className   = 'page-btn' + (i === currentPage ? ' active' : '');
+      btn.textContent = i;
+      btn.onclick     = () => { currentPage = i; render(); };
+      container.appendChild(btn);
+    }
+  }
+
+  // Refresh the three summary numbers in the header
+  function updateHeaderStats() {
+    const activeCount = students.filter(s => s.status === 'Active').length;
+    const avgGpa = students.length
+      ? (students.reduce((sum, s) => sum + s.gpa, 0) / students.length).toFixed(2)
+      : '0.00';
+
+    document.getElementById('total-count').textContent  = students.length;
+    document.getElementById('active-count').textContent = activeCount;
+    document.getElementById('avg-gpa').textContent      = avgGpa;
+  }
+
+
+  // ─────────────────────────────────────────────────────────
+  //  MODAL HELPERS
+  // ─────────────────────────────────────────────────────────
+
+  function openModal(id)  { document.getElementById(id).classList.add('show'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+  // Reset the add/edit form to blank
+  function clearForm() {
+    ['f-first','f-last','f-email','f-phone','f-gpa','f-address']
+      .forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f-dept').value   = '';
+    document.getElementById('f-year').value   = '';
+    document.getElementById('f-status').value = 'Active';
+  }
+
+
+  // ─────────────────────────────────────────────────────────
+  //  ADD / EDIT STUDENT
+  // ─────────────────────────────────────────────────────────
+
+  // Open the modal in "Add" mode
+  function openAddModal() {
+    editingId = null;
+    clearForm();
+    document.getElementById('modal-title').textContent = 'Add New Student';
+    openModal('form-modal');
+  }
+
+  // Open the modal pre-filled for editing an existing student
+  function editStudent(id) {
+    const s = students.find(s => s.id === id);
+    if (!s) return;
+
+    editingId = id;
+    document.getElementById('modal-title').textContent = 'Edit Student';
+
+    document.getElementById('f-first').value   = s.firstName;
+    document.getElementById('f-last').value    = s.lastName;
+    document.getElementById('f-email').value   = s.email;
+    document.getElementById('f-phone').value   = s.phone;
+    document.getElementById('f-dept').value    = s.dept;
+    document.getElementById('f-year').value    = s.year;
+    document.getElementById('f-gpa').value     = s.gpa;
+    document.getElementById('f-status').value  = s.status;
+    document.getElementById('f-address').value = s.address;
+
+    openModal('form-modal');
+  }
+
+  // Save (add or update) a student from the form values
+  function saveStudent() {
+    // Read form values
+    const first   = document.getElementById('f-first').value.trim();
+    const last    = document.getElementById('f-last').value.trim();
+    const email   = document.getElementById('f-email').value.trim();
+    const phone   = document.getElementById('f-phone').value.trim();
+    const dept    = document.getElementById('f-dept').value;
+    const year    = document.getElementById('f-year').value;
+    const gpa     = parseFloat(document.getElementById('f-gpa').value) || 0;
+    const status  = document.getElementById('f-status').value;
+    const address = document.getElementById('f-address').value.trim();
+
+    // Validate required fields
+    if (!first || !email || !dept || !year) {
+      showToast('Please fill all required fields.', 'error');
+      return;
+    }
+
+    if (editingId) {
+      // Update the existing record
+      const index = students.findIndex(s => s.id === editingId);
+      students[index] = { ...students[index], firstName:first, lastName:last, email, phone, dept, year, gpa, status, address };
+      showToast('Student updated successfully!', 'success');
+    } else {
+      // Add a brand-new record
+      students.push({ id:generateNextId(), firstName:first, lastName:last, email, phone, dept, year, gpa, status, address });
+      showToast('Student added successfully!', 'success');
+    }
+
+    closeModal('form-modal');
+    currentPage = 1;
+    render();
+  }
+
+
+  // ─────────────────────────────────────────────────────────
+  //  DELETE STUDENT
+  // ─────────────────────────────────────────────────────────
+
+  function deleteStudent(id) {
+    if (!confirm('Delete this student record? This cannot be undone.')) return;
+    students = students.filter(s => s.id !== id);
+    showToast('Student deleted.', 'error');
+    render();
+  }
+
+
+  // ─────────────────────────────────────────────────────────
+  //  VIEW STUDENT DETAILS
+  // ─────────────────────────────────────────────────────────
+
+  function viewStudent(id) {
+    const s = students.find(s => s.id === id);
+    if (!s) return;
+
+    const color  = getAvatarColor(s.firstName);
+    const color2 = gpaColor(s.gpa);
+
+    document.getElementById('view-body').innerHTML = `
+      <div class="detail-top">
+        <div class="detail-avatar" style="background:${color}">
+          ${getInitials(s.firstName, s.lastName)}
+        </div>
+        <div>
+          <div class="detail-name">${s.firstName} ${s.lastName}</div>
+          <div class="detail-sub">${s.dept} · ${s.year}</div>
+          <span class="badge ${s.status === 'Active' ? 'badge-active' : 'badge-inactive'}" style="margin-top:6px;display:inline-block">
+            ${s.status}
+          </span>
+        </div>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-item">
+          <label>Student ID</label>
+          <span>${s.id}</span>
+        </div>
+        <div class="detail-item">
+          <label>GPA</label>
+          <span style="color:${color2}">${s.gpa.toFixed(2)} / 4.00</span>
+        </div>
+        <div class="detail-item">
+          <label>Email</label>
+          <span style="color:#2980b9">${s.email}</span>
+        </div>
+        <div class="detail-item">
+          <label>Phone</label>
+          <span>${s.phone || '—'}</span>
+        </div>
+        <div class="detail-item">
+          <label>Department</label>
+          <span>${s.dept}</span>
+        </div>
+        <div class="detail-item">
+          <label>Year</label>
+          <span>${s.year}</span>
+        </div>
+        <div class="detail-item" style="grid-column:1/-1">
+          <label>Address</label>
+          <span>${s.address || '—'}</span>
+        </div>
+      </div>
+    `;
+
+    openModal('view-modal');
+  }
+
+
+  // ─────────────────────────────────────────────────────────
+  //  EVENT LISTENERS
+  // ─────────────────────────────────────────────────────────
+
+  // Any change to the search or filters resets to page 1 and re-renders
+  document.getElementById('search-input').addEventListener('input',  () => { currentPage = 1; render(); });
+  document.getElementById('dept-filter').addEventListener('change',  () => { currentPage = 1; render(); });
+  document.getElementById('status-filter').addEventListener('change',() => { currentPage = 1; render(); });
+  document.getElementById('year-filter').addEventListener('change',  () => { currentPage = 1; render(); });
+
+  // Clicking outside a modal closes it
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) overlay.classList.remove('show');
+    });
+  });
+
+
+  // ─────────────────────────────────────────────────────────
+  //  INITIALISE
+  // ─────────────────────────────────────────────────────────
+
+  render();  // Draw the page on first load
+
+</script>
+</body>
+</html>
